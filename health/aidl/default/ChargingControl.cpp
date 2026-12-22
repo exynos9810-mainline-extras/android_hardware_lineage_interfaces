@@ -145,6 +145,13 @@ ndk::ScopedAStatus ChargingControl::getChargingEnabled(bool* _aidl_return) {
 
     content = android::base::Trim(content);
 
+    // power_supply's charge_behaviour lists every behaviour and brackets the current one
+    const auto open = content.find('[');
+    const auto close = content.find(']', open);
+    if (open != std::string::npos && close != std::string::npos) {
+        content = content.substr(open + 1, close - open - 1);
+    }
+
     if (content == mChargingEnabledNode->value_true) {
         *_aidl_return = true;
     } else if (content == mChargingEnabledNode->value_false) {
